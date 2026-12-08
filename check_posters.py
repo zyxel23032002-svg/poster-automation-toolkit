@@ -3,7 +3,7 @@ from PIL import Image
 
 # Вкажи шлях до папки з твоїми роботами
 POSTERS_DIR = (
-    Path.home() / "Desktop" / "Art" / "Displate" / "Displate_Finish"
+    Path.home() / "Desktop" / "Art" / "Displate" / "fff"
 )
 
 MIN_WIDTH = 4060
