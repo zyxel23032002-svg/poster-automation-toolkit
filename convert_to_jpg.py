@@ -1,13 +1,22 @@
+import argparse
+import os
 from pathlib import Path
 from PIL import Image
 
-POSTERS_DIR = (
-    Path.home() / "Desktop" / "Art" / "Displate" / "Displate_Finish"
-)
+DEFAULT_POSTERS_DIR = Path.home() / "Desktop" / "Displate" / "posters"
 MAX_FILE_SIZE_MB = 30.0
 
 
-def convert_file(file_path: Path, delete_original: bool = True) -> None:
+def get_posters_dir(cli_path: str | None) -> Path:
+  if cli_path:
+    return Path(cli_path).expanduser()
+  env_path = os.getenv("POSTERS_DIR")
+  if env_path:
+    return Path(env_path).expanduser()
+  return DEFAULT_POSTERS_DIR
+
+
+def convert_file(file_path: Path, delete_original: bool = False) -> None:
   if file_path.suffix.lower() == ".jpg":
     print(f"[ПРОПУЩЕНО] {file_path.name} — вже у форматі JPG")
     return
@@ -47,24 +56,45 @@ def convert_file(file_path: Path, delete_original: bool = True) -> None:
     print(f"[ПОМИЛКА] {file_path.name}: {e}")
 
 
+def parse_args() -> argparse.Namespace:
+  parser = argparse.ArgumentParser(
+      description="Конвертація зображень у JPG з контролем максимального розміру."
+  )
+  parser.add_argument(
+      "--dir",
+      dest="posters_dir",
+      default=None,
+      help="Шлях до папки з файлами (або змінна середовища POSTERS_DIR)",
+  )
+  parser.add_argument(
+      "--delete-originals",
+      action="store_true",
+      help="Видаляти вихідні файли після успішної конвертації у JPG",
+  )
+  return parser.parse_args()
+
+
 def main() -> None:
-  if not POSTERS_DIR.exists():
-    print(f"Папку не знайдено: {POSTERS_DIR}")
+  args = parse_args()
+  posters_dir = get_posters_dir(args.posters_dir)
+
+  if not posters_dir.exists():
+    print(f"Папку не знайдено: {posters_dir}")
     return
 
   extensions = {".png", ".webp", ".jpeg"}
   files = [
       p
-      for p in POSTERS_DIR.iterdir()
+      for p in posters_dir.iterdir()
       if p.is_file() and p.suffix.lower() in extensions
   ]
 
   if not files:
-    print(f"У папці '{POSTERS_DIR}' немає файлів для конвертації у JPG.")
+    print(f"У папці '{posters_dir}' немає файлів для конвертації у JPG.")
     return
 
   for file_path in sorted(files):
-    convert_file(file_path, delete_original=True)
+    convert_file(file_path, delete_original=args.delete_originals)
 
 
 if __name__ == "__main__":

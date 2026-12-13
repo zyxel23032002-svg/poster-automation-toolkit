@@ -3,3 +3,5 @@ venv/
 .env
 __pycache__/
 *.pyc
+displate_seo.csv
+displate_seo_readable.txt
